@@ -1,0 +1,34 @@
+import streamlit as st
+import pandas as pd
+
+st.set_page_config(page_title="Desafio de Matrículas", layout="wide")
+
+dados = pd.DataFrame({
+    "Funcionária": ["Laura", "Amanda"],
+    "Matrículas": [8, 6],
+    "Meta": [20, 20]
+})
+
+dados["Progresso"] = dados["Matrículas"] / dados["Meta"]
+lider = dados.sort_values("Matrículas", ascending=False).iloc[0]["Funcionária"]
+
+st.title("🏆 Desafio de Matrículas Neon")
+
+st.subheader(f"👑 Líder atual: {lider}")
+
+col1, col2 = st.columns(2)
+
+for i, row in dados.iterrows():
+    with [col1, col2][i]:
+        coroa = "👑" if row["Funcionária"] == lider else ""
+        st.header(f"{coroa} {row['Funcionária']}")
+        st.metric("Matrículas fechadas", row["Matrículas"])
+        st.progress(row["Progresso"])
+        st.write(f"🎯 Meta do mês: {row['Meta']}")
+        st.write(f"🚀 Progresso: {row['Progresso']:.0%}")
+
+st.divider()
+
+ranking = dados.sort_values("Matrículas", ascending=False)
+st.subheader("🏆 Ranking em tempo real")
+st.table(ranking[["Funcionária", "Matrículas", "Meta"]])
