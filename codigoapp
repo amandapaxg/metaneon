@@ -1,34 +1,99 @@
 import streamlit as st
 import pandas as pd
 
-st.set_page_config(page_title="Desafio de Matrículas", layout="wide")
+# Configuração da página
+st.set_page_config(
+    page_title="Desafio de Matrículas Neon",
+    page_icon="🏆",
+    layout="wide"
+)
 
+# Dados (você pode trocar por Google Sheets depois)
 dados = pd.DataFrame({
     "Funcionária": ["Laura", "Amanda"],
-    "Matrículas": [8, 6],
+    "Matrículas": [15, 12],
     "Meta": [20, 20]
 })
 
+# Processamento
 dados["Progresso"] = dados["Matrículas"] / dados["Meta"]
-lider = dados.sort_values("Matrículas", ascending=False).iloc[0]["Funcionária"]
+dados = dados.sort_values("Matrículas", ascending=False)
 
+lider = dados.iloc[0]["Funcionária"]
+
+# Cabeçalho
 st.title("🏆 Desafio de Matrículas Neon")
+st.markdown("---")
 
-st.subheader(f"👑 Líder atual: {lider}")
+# Líder atual
+st.success(f"👑 Líder Atual: {lider}")
+
+st.markdown("## Ranking")
+
+# Ranking
+for posicao, (_, row) in enumerate(dados.iterrows(), start=1):
+
+    medalha = ""
+
+    if posicao == 1:
+        medalha = "🥇"
+    elif posicao == 2:
+        medalha = "🥈"
+
+    coroa = "👑" if row["Funcionária"] == lider else ""
+
+    st.markdown(
+        f"### {medalha} {coroa} {row['Funcionária']}"
+    )
+
+    col1, col2 = st.columns([1, 2])
+
+    with col1:
+        st.metric(
+            label="Matrículas",
+            value=int(row["Matrículas"])
+        )
+
+    with col2:
+        st.progress(float(row["Progresso"]))
+        st.write(
+            f"🎯 {row['Matrículas']} de {row['Meta']} matrículas "
+            f"({row['Progresso']:.0%})"
+        )
+
+    st.markdown("---")
+
+# Resumo Geral
+st.markdown("## 📊 Resumo")
 
 col1, col2 = st.columns(2)
 
-for i, row in dados.iterrows():
-    with [col1, col2][i]:
-        coroa = "👑" if row["Funcionária"] == lider else ""
-        st.header(f"{coroa} {row['Funcionária']}")
-        st.metric("Matrículas fechadas", row["Matrículas"])
-        st.progress(row["Progresso"])
-        st.write(f"🎯 Meta do mês: {row['Meta']}")
-        st.write(f"🚀 Progresso: {row['Progresso']:.0%}")
+with col1:
+    st.metric(
+        "Total de Matrículas",
+        int(dados["Matrículas"].sum())
+    )
 
-st.divider()
+with col2:
+    st.metric(
+        "Maior Resultado",
+        int(dados["Matrículas"].max())
+    )
 
-ranking = dados.sort_values("Matrículas", ascending=False)
-st.subheader("🏆 Ranking em tempo real")
-st.table(ranking[["Funcionária", "Matrículas", "Meta"]])
+# Tabela final
+st.markdown("## 🏅 Classificação Geral")
+
+st.dataframe(
+    dados[[
+        "Funcionária",
+        "Matrículas",
+        "Meta"
+    ]],
+    use_container_width=True,
+    hide_index=True
+)
+
+# Rodapé
+st.caption(
+    "Atualize os dados diariamente para manter a competição saudável e transparente."
+)
